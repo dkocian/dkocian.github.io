@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Learning App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .radio-option label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1em;
+        }
+
+        .progress-section {
+            margin-bottom: 20px;
+        }
+
+        .progress-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .counters {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .counter {
+            text-align: center;
+            padding: 15px 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-width: 120px;
+        }
+
+        .counter-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .counter-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .quiz-area {
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            min-height: 300px;
+        }
+
+        .word-display {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 40px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-button {
+            padding: 20px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            background: #6c757d;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .option-button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .option-button.correct {
+            background: #28a745;
+        }
+
+        .option-button.incorrect {
+            background: #dc3545;
+        }
+
+        .option-button:disabled {
+            cursor: not-allowed;
+        }
+
+        .completion-message {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .completion-message h2 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .completion-message p {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .completion-emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .start-button {
+            display: block;
+            margin: 20px auto 0;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .start-button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .start-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Vocabulary Learning</h1>
+
+        <div class="section">
+            <label for="source">Source:</label>
+            <textarea id="source" placeholder="Paste your vocabulary here (tab-separated: English	Translation)"></textarea>
+        </div>
+
+        <div class="section">
+            <label>Choice Mode:</label>
+            <div class="radio-group">
+                <div class="radio-option">
+                    <input type="radio" id="mode-english" name="mode" value="english">
+                    <label for="mode-english">English to Translation</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="mode-translation" name="mode" value="translation">
+                    <label for="mode-translation">Translation to English</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="mode-random" name="mode" value="random" checked>
+                    <label for="mode-random">Random</label>
+                </div>
+            </div>
+        </div>
+
+        <button id="startButton" class="start-button">Start Learning</button>
+
+        <div class="progress-section hidden" id="progressSection">
+            <div class="progress-label" id="progressLabel">Progress: 0 / 0</div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressBarFill" style="width: 0%">0%</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="counters">
+                <div class="counter">
+                    <div class="counter-label">Success</div>
+                    <div class="counter-value" id="successCounter">0</div>
+                </div>
+                <div class="counter">
+                    <div class="counter-label">Errors</div>
+                    <div class="counter-value" id="errorCounter">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quiz-area">
+            <div class="word-display" id="wordDisplay"></div>
+            <div class="options-container hidden" id="optionsContainer">
+                <button class="option-button" data-index="0"></button>
+                <button class="option-button" data-index="1"></button>
+                <button class="option-button" data-index="2"></button>
+                <button class="option-button" data-index="3"></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class VocabularyApp {
+            constructor() {
+                this.vocabularyPairs = [];
+                this.remainingPairs = [];
+                this.totalPairs = 0;
+                this.successCount = 0;
+                this.errorCount = 0;
+                this.currentWord = null;
+                this.currentAnswer = null;
+                this.isAnswering = false;
+
+                this.initializeElements();
+                this.attachEventListeners();
+            }
+
+            initializeElements() {
+                this.sourceTextarea = document.getElementById('source');
+                this.startButton = document.getElementById('startButton');
+                this.successCounter = document.getElementById('successCounter');
+                this.errorCounter = document.getElementById('errorCounter');
+                this.wordDisplay = document.getElementById('wordDisplay');
+                this.optionsContainer = document.getElementById('optionsContainer');
+                this.optionButtons = document.querySelectorAll('.option-button');
+                this.modeRadios = document.getElementsByName('mode');
+                this.progressSection = document.getElementById('progressSection');
+                this.progressLabel = document.getElementById('progressLabel');
+                this.progressBarFill = document.getElementById('progressBarFill');
+            }
+
+            attachEventListeners() {
+                this.startButton.addEventListener('click', () => {
+                    if (this.startButton.textContent === 'Restart') {
+                        // Show source section again
+                        this.sourceTextarea.parentElement.classList.remove('hidden');
+                        this.sourceTextarea.disabled = false;
+                        this.startButton.textContent = 'Start Learning';
+                        this.optionsContainer.classList.add('hidden');
+                        this.progressSection.classList.add('hidden');
+                        this.wordDisplay.textContent = '';
+                        this.successCount = 0;
+                        this.errorCount = 0;
+                        this.updateCounters();
+                        this.remainingPairs = [];
+                    } else {
+                        this.startQuiz();
+                    }
+                });
+                
+                this.optionButtons.forEach(button => {
+                    button.addEventListener('click', (e) => this.handleAnswer(e));
+                });
+
+                this.sourceTextarea.addEventListener('input', () => {
+                    this.startButton.disabled = this.sourceTextarea.value.trim() === '';
+                });
+            }
+
+            parseSource() {
+                const sourceText = this.sourceTextarea.value.trim();
+                if (!sourceText) return false;
+
+                const lines = sourceText.split('\n');
+                this.vocabularyPairs = [];
+
+                for (let line of lines) {
+                    line = line.trim();
+                    if (!line) continue;
+
+                    const parts = line.split('\t');
+                    if (parts.length >= 2) {
+                        this.vocabularyPairs.push({
+                            english: parts[0].trim(),
+                            translation: parts[1].trim()
+                        });
+                    }
+                }
+
+                return this.vocabularyPairs.length >= 4; // Need at least 4 pairs for options
+            }
+
+            startQuiz() {
+                if (!this.parseSource()) {
+                    alert('Please enter at least 4 vocabulary pairs in the correct format (tab-separated).');
+                    return;
+                }
+
+                this.successCount = 0;
+                this.errorCount = 0;
+                this.remainingPairs = [...this.vocabularyPairs];
+                this.totalPairs = this.vocabularyPairs.length;
+                this.updateCounters();
+                this.updateProgressBar();
+                this.optionsContainer.classList.remove('hidden');
+                this.progressSection.classList.remove('hidden');
+                this.sourceTextarea.disabled = true;
+                this.startButton.textContent = 'Restart';
+                
+                // Hide the source section
+                this.sourceTextarea.parentElement.classList.add('hidden');
+
+                this.nextRound();
+            }
+
+            getSelectedMode() {
+                for (let radio of this.modeRadios) {
+                    if (radio.checked) {
+                        return radio.value;
+                    }
+                }
+                return 'random';
+            }
+
+            nextRound() {
+                // Check if all words have been answered correctly
+                if (this.remainingPairs.length === 0) {
+                    this.showCompletionMessage();
+                    return;
+                }
+
+                this.isAnswering = false;
+                
+                // Reset button colors
+                this.optionButtons.forEach(button => {
+                    button.className = 'option-button';
+                    button.disabled = false;
+                });
+
+                // Determine mode for this round
+                let mode = this.getSelectedMode();
+                if (mode === 'random') {
+                    mode = Math.random() < 0.5 ? 'english' : 'translation';
+                }
+
+                // Select random vocabulary pair from remaining pairs
+                const randomIndex = Math.floor(Math.random() * this.remainingPairs.length);
+                this.currentPair = this.remainingPairs[randomIndex];
+                this.currentPairIndex = randomIndex;
+
+                // Set word and answer based on mode
+                if (mode === 'english') {
+                    this.currentWord = this.currentPair.english;
+                    this.currentAnswer = this.currentPair.translation;
+                    this.currentColumn = 'translation';
+                } else {
+                    this.currentWord = this.currentPair.translation;
+                    this.currentAnswer = this.currentPair.english;
+                    this.currentColumn = 'english';
+                }
+
+                this.wordDisplay.textContent = this.currentWord;
+
+                // Generate options
+                this.generateOptions();
+            }
+
+            generateOptions() {
+                // Get all possible options from the current column
+                const allOptions = this.vocabularyPairs.map(pair => 
+                    this.currentColumn === 'translation' ? pair.translation : pair.english
+                );
+
+                // Remove the correct answer from the pool temporarily
+                const incorrectOptions = allOptions.filter(opt => opt !== this.currentAnswer);
+
+                // Shuffle and pick 3 incorrect options
+                const shuffled = this.shuffleArray([...incorrectOptions]);
+                const selectedIncorrect = shuffled.slice(0, 3);
+
+                // Create final options array with correct answer
+                let options = [...selectedIncorrect, this.currentAnswer];
+                options = this.shuffleArray(options);
+
+                // Assign to buttons
+                this.optionButtons.forEach((button, index) => {
+                    button.textContent = options[index];
+                    button.dataset.option = options[index];
+                });
+            }
+
+            shuffleArray(array) {
+                const newArray = [...array];
+                for (let i = newArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+                }
+                return newArray;
+            }
+
+            handleAnswer(event) {
+                if (this.isAnswering) return;
+                this.isAnswering = true;
+
+                const button = event.target;
+                const selectedOption = button.dataset.option;
+                const isCorrect = selectedOption === this.currentAnswer;
+
+                // Disable all buttons
+                this.optionButtons.forEach(btn => btn.disabled = true);
+
+                if (isCorrect) {
+                    button.classList.add('correct');
+                    this.successCount++;
+                    // Remove the correctly answered pair from remaining pairs
+                    this.remainingPairs.splice(this.currentPairIndex, 1);
+                    this.updateProgressBar();
+                } else {
+                    button.classList.add('incorrect');
+                    this.errorCount++;
+                }
+
+                this.updateCounters();
+
+                // Wait 2 seconds before next round
+                setTimeout(() => {
+                    this.nextRound();
+                }, 2000);
+            }
+
+            updateCounters() {
+                this.successCounter.textContent = this.successCount;
+                this.errorCounter.textContent = this.errorCount;
+            }
+
+            updateProgressBar() {
+                const completed = this.totalPairs - this.remainingPairs.length;
+                const percentage = (completed / this.totalPairs) * 100;
+                
+                this.progressLabel.textContent = `Progress: ${completed} / ${this.totalPairs}`;
+                this.progressBarFill.style.width = `${percentage}%`;
+                this.progressBarFill.textContent = `${Math.round(percentage)}%`;
+            }
+
+            showCompletionMessage() {
+                const accuracy = this.totalPairs > 0 
+                    ? Math.round((this.successCount / (this.successCount + this.errorCount)) * 100) 
+                    : 100;
+                
+                let emoji = '🎉';
+                let message = 'Perfect!';
+                
+                if (accuracy === 100) {
+                    emoji = '🏆';
+                    message = 'Flawless Victory!';
+                } else if (accuracy >= 90) {
+                    emoji = '🌟';
+                    message = 'Excellent Work!';
+                } else if (accuracy >= 75) {
+                    emoji = '👏';
+                    message = 'Great Job!';
+                } else {
+                    emoji = '💪';
+                    message = 'Well Done!';
+                }
+
+                this.wordDisplay.innerHTML = '';
+                this.optionsContainer.classList.add('hidden');
+                
+                const completionDiv = document.createElement('div');
+                completionDiv.className = 'completion-message';
+                completionDiv.innerHTML = `
+                    <div class="completion-emoji">${emoji}</div>
+                    <h2>${message}</h2>
+                    <p>You've completed all ${this.totalPairs} words!</p>
+                    <p>Accuracy: ${accuracy}%</p>
+                    <p>Correct: ${this.successCount} | Errors: ${this.errorCount}</p>
+                `;
+                
+                this.wordDisplay.appendChild(completionDiv);
+            }
+        }
+
+        // Initialize the app
+        const app = new VocabularyApp();
+    </script>
+</body>
+</html>
